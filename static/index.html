@@ -1,0 +1,1621 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inforest — Pantau Kondisi Hutan Indonesia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+            },
+            colors: {
+              forest: {
+                50: "#ecfdf5",
+                100: "#d1fae5",
+                200: "#a7f3d0",
+                500: "#10b981",
+                600: "#059669",
+                700: "#047857",
+                800: "#065f46",
+                900: "#064e3b",
+                950: "#022c22",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        background-color: #f8fafc;
+        color: #0f172a;
+      }
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+      /* Custom styling for range slider */
+      input[type="range"].forest-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 10px;
+        border-radius: 9999px;
+        background: #e2e8f0;
+        outline: none;
+      }
+      input[type="range"].forest-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        background: #059669;
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+      input[type="range"].forest-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+      }
+      input[type="range"].forest-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        background: #059669;
+        border: 3px solid #ffffff;
+        box-shadow: 0 2px 8px rgba(5, 150, 105, 0.4);
+        cursor: pointer;
+      }
+      .bar-transition {
+        transition:
+          width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.25s ease,
+          background-color 0.25s ease;
+      }
+      .modal-backdrop {
+        background-color: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col antialiased selection:bg-forest-100 selection:text-forest-900"
+  >
+    <!-- Navbar Bersih -->
+    <header
+      class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 py-4"
+        >
+          <!-- Brand & Navigasi Cepat -->
+          <div class="flex items-center justify-between gap-6">
+            <a href="#ringkasan" class="flex items-center gap-3 group">
+              <div
+                class="w-10 h-10 rounded-xl bg-gradient-to-br from-forest-500 to-forest-800 flex items-center justify-center text-white shadow-sm shadow-forest-700/25 shrink-0"
+              >
+                <i data-lucide="leaf" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <span
+                  class="text-xl font-extrabold tracking-tight text-forest-900 block leading-none"
+                  >Inforest</span
+                >
+                <span class="text-[11px] font-medium text-slate-500"
+                  >Data Hutan Indonesia</span
+                >
+              </div>
+            </a>
+
+            <nav
+              class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600"
+            >
+              <a
+                href="#ringkasan"
+                class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-forest-800 transition-colors"
+                >Ringkasan</a
+              >
+              <a
+                href="#grafik"
+                class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-forest-800 transition-colors"
+                >Grafik</a
+              >
+              <a
+                href="#cara-kerja"
+                class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-forest-800 transition-colors"
+                >Cara Kerja</a
+              >
+              <a
+                href="#berita"
+                class="px-3 py-1.5 rounded-lg hover:bg-slate-100 hover:text-forest-800 transition-colors"
+                >Berita</a
+              >
+            </nav>
+          </div>
+
+          <!-- Kolom Pencarian -->
+          <div class="relative w-full md:w-80 lg:w-96">
+            <div
+              class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"
+            >
+              <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Cari nama provinsi atau kategori..."
+              class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest-500/30 focus:border-forest-600 transition-all"
+            />
+            <button
+              id="clearSearchBtn"
+              class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+              title="Hapus pencarian"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Singkat & Ramah Pemula -->
+    <section
+      id="ringkasan"
+      class="bg-gradient-to-b from-forest-900 to-forest-800 text-white"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <div class="max-w-3xl">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-emerald-100 text-xs font-medium mb-4 border border-white/15"
+          >
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            Catatan Tahun 2001 – 2025
+          </span>
+          <h1
+            class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight"
+          >
+            Inforest — Pantau Kondisi Hutan Indonesia
+          </h1>
+          <p
+            class="text-sm sm:text-base text-emerald-100/90 mt-3 leading-relaxed"
+          >
+            Cari tahu wilayah mana yang hutannya paling banyak berkurang, apa
+            penyebab utamanya, dan mana yang masih aman.
+          </p>
+        </div>
+
+        <!-- Filter Kategori Berbentuk Tombol Pil -->
+        <div
+          class="mt-6 flex items-center gap-2 overflow-x-auto pb-1"
+          id="filterPills"
+        >
+          <button
+            data-class="ALL"
+            class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-forest-900 shadow-sm"
+          >
+            Semua
+          </button>
+          <button
+            data-class="Risiko Rendah"
+            class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/10 text-white hover:bg-white/20 border border-white/15 flex items-center gap-2"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            Risiko Rendah
+          </button>
+          <button
+            data-class="Pertanian Permanen"
+            class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/10 text-white hover:bg-white/20 border border-white/15 flex items-center gap-2"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            Pertanian Permanen
+          </button>
+          <button
+            data-class="Kebakaran/Logging/Tambang"
+            class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/10 text-white hover:bg-white/20 border border-white/15 flex items-center gap-2"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            Kebakaran/Logging/Tambang
+          </button>
+          <button
+            data-class="Campuran/Lainnya"
+            class="filter-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/10 text-white hover:bg-white/20 border border-white/15 flex items-center gap-2"
+          >
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-300"></span>
+            Campuran/Lainnya
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Konten Utama -->
+    <main
+      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"
+    >
+      <!-- 1. Kartu Ringkasan (KPI Cards) -->
+      <section
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"
+      >
+        <!-- Total Hutan Berkurang -->
+        <div
+          class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">
+                Total Hutan Berkurang
+              </p>
+              <p
+                class="text-2xl font-extrabold text-slate-900 mt-1.5 tabular-nums"
+              >
+                <span id="kpiTotalLoss">25.909.600</span>
+                <span class="text-sm font-semibold text-slate-500 ml-0.5"
+                  >ha</span
+                >
+              </p>
+            </div>
+            <div
+              class="w-10 h-10 rounded-xl bg-forest-50 text-forest-700 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="trees" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-3">
+            Sejak tahun 2001 hingga 2025
+          </p>
+        </div>
+
+        <!-- Wilayah Paling Banyak Berkurang -->
+        <div
+          class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-500">
+                Wilayah Paling Banyak Berkurang
+              </p>
+              <p
+                id="kpiTopProvince"
+                class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5 truncate"
+              >
+                Riau
+              </p>
+            </div>
+            <div
+              class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="map-pin" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p
+            id="kpiTopProvinceSub"
+            class="text-xs text-slate-500 mt-3 tabular-nums"
+          >
+            4.398.540 hektare
+          </p>
+        </div>
+
+        <!-- Rata-rata per Provinsi -->
+        <div
+          class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">
+                Rata-rata per Provinsi
+              </p>
+              <p
+                class="text-2xl font-extrabold text-slate-900 mt-1.5 tabular-nums"
+              >
+                <span id="kpiAverage">2.159.133</span>
+                <span class="text-sm font-semibold text-slate-500 ml-0.5"
+                  >ha</span
+                >
+              </p>
+            </div>
+            <div
+              class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="scale" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p id="kpiAverageSub" class="text-xs text-slate-500 mt-3">
+            Dari 12 wilayah yang tampil
+          </p>
+        </div>
+
+        <!-- Melebihi Batas Uji -->
+        <div
+          class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">
+                Melebihi Batas Uji
+              </p>
+              <p
+                class="text-2xl font-extrabold text-slate-900 mt-1.5 tabular-nums"
+              >
+                <span id="kpiAboveRef">6</span>
+                <span
+                  id="kpiAboveRefTotal"
+                  class="text-sm font-semibold text-slate-400"
+                  >dari 12</span
+                >
+              </p>
+            </div>
+            <div
+              class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <p id="kpiRefSub" class="text-xs text-slate-500 mt-3 tabular-nums">
+            Batas uji saat ini: 2.000.000 ha
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. Grafik Batang Horizontal yang Rapi & Lega -->
+      <section
+        id="grafik"
+        class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+      >
+        <!-- Header Grafik -->
+        <div class="p-6 border-b border-slate-100 space-y-5">
+          <div
+            class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4"
+          >
+            <div>
+              <h2 class="text-xl font-bold text-slate-900">
+                Perbandingan Luas Hutan yang Berkurang per Provinsi
+              </h2>
+              <p class="text-sm text-slate-500 mt-1">
+                Urutan dari yang paling banyak hingga paling sedikit berkurang
+                (2001–2025). Klik salah satu baris untuk melihat rincian
+                penyebabnya.
+              </p>
+            </div>
+
+            <!-- Kotak Cara Membaca Warna -->
+            <div
+              class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 shrink-0"
+            >
+              <p
+                class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2"
+              >
+                Cara Membaca Warna
+              </p>
+              <div
+                class="grid grid-cols-2 gap-x-5 gap-y-1.5 text-xs font-medium text-slate-700"
+              >
+                <span class="inline-flex items-center gap-2"
+                  ><span
+                    class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"
+                  ></span>
+                  Risiko Rendah</span
+                >
+                <span class="inline-flex items-center gap-2"
+                  ><span
+                    class="w-3 h-3 rounded-full bg-amber-500 shrink-0"
+                  ></span>
+                  Pertanian Permanen</span
+                >
+                <span class="inline-flex items-center gap-2"
+                  ><span
+                    class="w-3 h-3 rounded-full bg-rose-500 shrink-0"
+                  ></span>
+                  Kebakaran/Logging/Tambang</span
+                >
+                <span class="inline-flex items-center gap-2"
+                  ><span
+                    class="w-3 h-3 rounded-full bg-indigo-500 shrink-0"
+                  ></span>
+                  Campuran/Lainnya</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Kotak Slider Simulasi: Uji Batas Aman -->
+          <div
+            class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-5"
+          >
+            <div
+              class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3"
+            >
+              <div>
+                <label
+                  for="refSlider"
+                  class="text-sm font-bold text-forest-900 flex items-center gap-2"
+                >
+                  <i
+                    data-lucide="sliders-horizontal"
+                    class="w-4 h-4 text-forest-600"
+                  ></i>
+                  Uji Batas Aman (Simulasi)
+                </label>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Geser tombol ini untuk melihat provinsi mana saja yang angka
+                  pengurangan hutannya melebihi batas pilihanmu.
+                </p>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span
+                  id="refValueBadge"
+                  class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-sm font-bold tabular-nums shadow-sm"
+                >
+                  2.000.000 ha
+                </span>
+                <button
+                  id="resetSliderBtn"
+                  class="text-xs font-semibold text-forest-800 hover:text-forest-950 underline underline-offset-2"
+                >
+                  Kembalikan
+                </button>
+              </div>
+            </div>
+            <input
+              id="refSlider"
+              type="range"
+              min="0"
+              max="4500000"
+              step="50000"
+              value="2000000"
+              class="forest-slider w-full"
+            />
+            <div
+              class="flex justify-between text-[11px] font-semibold text-slate-500 mt-2 tabular-nums"
+            >
+              <span>0 ha</span>
+              <span>1.000.000 ha</span>
+              <span>2.000.000 ha</span>
+              <span>3.000.000 ha</span>
+              <span>4.500.000 ha</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Area Grafik Batang yang Rapi -->
+        <div class="p-6">
+          <!-- Header Kolom Desktop & Label Garis Batas Acuan -->
+          <div
+            id="chartHeaderRow"
+            class="hidden md:flex items-end gap-4 pb-3 mb-2 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400"
+          >
+            <div class="w-60 shrink-0 pl-9">Provinsi & Kategori</div>
+            <div class="flex-1 relative h-6">
+              <div
+                id="refLineTopLabel"
+                class="absolute bottom-0 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold normal-case tracking-normal tabular-nums shadow-sm"
+                style="left: 44.4%"
+              >
+                Batas Acuan: 2.000.000 ha
+              </div>
+            </div>
+            <div class="w-40 shrink-0 text-right">Luas Berkurang</div>
+          </div>
+
+          <!-- Baris Grafik -->
+          <div id="chartBars" class="space-y-3.5"></div>
+
+          <!-- Tampilan Jika Tidak Ada Hasil -->
+          <div id="chartEmpty" class="hidden py-14 text-center">
+            <div
+              class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3"
+            >
+              <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-700">
+              Provinsi tidak ditemukan
+            </p>
+            <p class="text-xs text-slate-500 mt-1">
+              Coba ketik nama provinsi lain atau pilih tombol "Semua".
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Penjelasan Sederhana: Bagaimana Cara Kami Mengelompokkan Wilayah? -->
+      <section id="cara-kerja" class="space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">
+            Bagaimana Cara Kami Mengelompokkan Wilayah?
+          </h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Kami melihat catatan penyebab berkurangnya hutan di tiap wilayah
+            selama tahun 2001–2025, lalu memasukkannya ke salah satu dari 4
+            kelompok di bawah ini.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Risiko Rendah -->
+          <div
+            class="bg-white rounded-2xl p-5 border border-emerald-200/80 shadow-sm flex flex-col"
+          >
+            <div class="flex items-center gap-2.5 mb-3">
+              <span
+                class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"
+              >
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-sm font-bold text-emerald-800">Risiko Rendah</h3>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed flex-1">
+              Hampir tidak ada pohon yang hilang.
+            </p>
+            <div
+              class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed"
+            >
+              <span class="font-semibold text-slate-700">Aturan:</span> Tidak
+              ada penyebab tercatat, atau total yang hilang selama 2001–2025
+              kurang dari 100 hektare.
+            </div>
+          </div>
+
+          <!-- Pertanian Permanen -->
+          <div
+            class="bg-white rounded-2xl p-5 border border-amber-200/80 shadow-sm flex flex-col"
+          >
+            <div class="flex items-center gap-2.5 mb-3">
+              <span
+                class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"
+              >
+                <i data-lucide="sprout" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-sm font-bold text-amber-800">
+                Pertanian Permanen
+              </h3>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed flex-1">
+              Penyebab utamanya adalah pembukaan lahan untuk kebun atau
+              pertanian.
+            </p>
+            <div
+              class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed"
+            >
+              <span class="font-semibold text-slate-700">Aturan:</span> Minimal
+              setengah atau 50% dari total lahan yang hilang disebabkan oleh
+              pertanian permanen.
+            </div>
+          </div>
+
+          <!-- Kebakaran/Logging/Tambang -->
+          <div
+            class="bg-white rounded-2xl p-5 border border-rose-200/80 shadow-sm flex flex-col"
+          >
+            <div class="flex items-center gap-2.5 mb-3">
+              <span
+                class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"
+              >
+                <i data-lucide="flame" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-sm font-bold text-rose-800 leading-snug">
+                Kebakaran/Logging/Tambang
+              </h3>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed flex-1">
+              Penyebab utamanya adalah kebakaran hutan, penebangan kayu, atau
+              aktivitas tambang/energi.
+            </p>
+            <div
+              class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed"
+            >
+              <span class="font-semibold text-slate-700">Aturan:</span> Gabungan
+              ketiga penyebab ini mencapai minimal 35%.
+            </div>
+          </div>
+
+          <!-- Campuran/Lainnya -->
+          <div
+            class="bg-white rounded-2xl p-5 border border-indigo-200/80 shadow-sm flex flex-col"
+          >
+            <div class="flex items-center gap-2.5 mb-3">
+              <span
+                class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"
+              >
+                <i data-lucide="layers" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-sm font-bold text-indigo-800">
+                Campuran/Lainnya
+              </h3>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed flex-1">
+              Tidak ada satu penyebab yang paling menonjol, atau disebabkan oleh
+              ladang berpindah, perumahan, dan faktor alam.
+            </p>
+            <div
+              class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 leading-relaxed"
+            >
+              <span class="font-semibold text-slate-700">Aturan:</span> Semua
+              wilayah yang tidak masuk ketiga kelompok di atas.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Tabel Rincian Data -->
+      <section
+        class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+      >
+        <div
+          class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+        >
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">
+              Tabel Rincian per Provinsi
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">
+              Klik judul kolom untuk mengurutkan dari terbesar, terkecil, atau
+              sesuai abjad.
+            </p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr
+                class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200 select-none"
+              >
+                <th
+                  class="py-3.5 px-6 font-bold cursor-pointer hover:text-forest-800"
+                  data-sort="province"
+                >
+                  <span class="inline-flex items-center gap-1"
+                    >Provinsi <i data-lucide="arrow-up-down" class="w-3 h-3"></i
+                  ></span>
+                </th>
+                <th
+                  class="py-3.5 px-6 font-bold text-right cursor-pointer hover:text-forest-800"
+                  data-sort="loss"
+                >
+                  <span class="inline-flex items-center justify-end gap-1"
+                    >Hutan Berkurang (ha)
+                    <i data-lucide="arrow-up-down" class="w-3 h-3"></i
+                  ></span>
+                </th>
+                <th class="py-3.5 px-6 font-bold">Kelompok / Penyebab Utama</th>
+                <th
+                  class="py-3.5 px-6 font-bold text-right cursor-pointer hover:text-forest-800"
+                  data-sort="delta"
+                >
+                  <span class="inline-flex items-center justify-end gap-1"
+                    >Status Batas Uji
+                    <i data-lucide="arrow-up-down" class="w-3 h-3"></i
+                  ></span>
+                </th>
+                <th class="py-3.5 px-6 font-bold text-center">Rincian</th>
+              </tr>
+            </thead>
+            <tbody
+              id="dataTableBody"
+              class="divide-y divide-slate-100 text-sm"
+            ></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Kabar Terbaru Seputar Hutan -->
+      <section id="berita" class="space-y-4">
+        <div
+          class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2"
+        >
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">
+              Kabar Terbaru Seputar Hutan
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">
+              Ringkasan singkat yang mudah dibaca sesuai 4 kelompok kondisi
+              hutan di atas.
+            </p>
+          </div>
+          <p id="newsCountLabel" class="text-xs font-semibold text-slate-500">
+            Menampilkan 4 kabar
+          </p>
+        </div>
+        <div
+          id="newsGrid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+        ></div>
+        <div
+          id="newsEmpty"
+          class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center"
+        >
+          <p class="text-sm font-medium text-slate-600">
+            Tidak ada kabar yang cocok dengan filter saat ini.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500"
+      >
+        <div class="flex items-center gap-2.5">
+          <div
+            class="w-7 h-7 rounded-lg bg-forest-700 text-white flex items-center justify-center"
+          >
+            <i data-lucide="leaf" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <span class="font-bold text-slate-800">Inforest</span> — Pantau
+            Kondisi Hutan Indonesia (2001–2025)
+          </div>
+        </div>
+        <p class="text-center sm:text-right max-w-xl">
+          Angka luas berkurang diambil dari data referensi 2001–2025. Rincian
+          persentase penyebab disajikan dalam bentuk contoh agar mudah
+          dipelajari.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Modal Detail Provinsi -->
+    <div
+      id="regionModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden"
+      >
+        <div
+          class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-3"
+        >
+          <div>
+            <p
+              class="text-xs font-bold text-forest-700 uppercase tracking-wider"
+            >
+              Rincian Wilayah
+            </p>
+            <h3
+              id="modalRegionName"
+              class="text-xl font-extrabold text-slate-900 mt-0.5"
+            >
+              Riau
+            </h3>
+          </div>
+          <button
+            onclick="closeModal('regionModal')"
+            class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-5">
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80"
+          >
+            <div>
+              <p class="text-xs font-medium text-slate-500">
+                Total Hutan Berkurang (2001–2025)
+              </p>
+              <p
+                id="modalRegionLoss"
+                class="text-2xl font-extrabold text-slate-900 tabular-nums mt-0.5"
+              >
+                4.398.540 ha
+              </p>
+            </div>
+            <div id="modalRegionBadge"></div>
+          </div>
+
+          <!-- Bar Mini Rincian Penyebab -->
+          <div>
+            <h4
+              class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3"
+            >
+              Apa Saja Penyebabnya?
+            </h4>
+            <div class="space-y-3.5" id="modalDriverBars"></div>
+          </div>
+
+          <!-- Penjelasan Sederhana Mengapa Masuk Kelompok Ini -->
+          <div class="bg-forest-50 border border-forest-200 rounded-xl p-4">
+            <div
+              class="flex items-center gap-2 text-forest-800 text-xs font-bold uppercase tracking-wider mb-1"
+            >
+              <i data-lucide="info" class="w-4 h-4"></i>
+              Kenapa Masuk Kelompok Ini?
+            </div>
+            <p
+              id="modalRuleText"
+              class="text-sm text-forest-900 leading-relaxed"
+            ></p>
+          </div>
+          <div>
+            <div
+              class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2"
+            >
+              Kabupaten/Kota (prediksi model)
+            </div>
+            <div
+              id="modalKabList"
+              class="max-h-48 overflow-y-auto divide-y divide-slate-100 text-sm"
+            ></div>
+          </div>
+        </div>
+        <div
+          class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end"
+        >
+          <button
+            onclick="closeModal('regionModal')"
+            class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-forest-700 text-white hover:bg-forest-800 transition-colors"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Baca Berita -->
+    <div
+      id="newsModal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop"
+    >
+      <div
+        class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden"
+      >
+        <div
+          class="p-5 sm:p-6 border-b border-slate-100 flex items-start justify-between gap-3"
+        >
+          <div class="space-y-2">
+            <div id="newsModalBadge"></div>
+            <h3
+              id="newsModalTitle"
+              class="text-lg sm:text-xl font-bold text-slate-900 leading-snug"
+            ></h3>
+            <p id="newsModalDate" class="text-xs text-slate-500"></p>
+          </div>
+          <button
+            onclick="closeModal('newsModal')"
+            class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors shrink-0"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4">
+          <p
+            id="newsModalSummary"
+            class="text-sm text-slate-700 leading-relaxed"
+          ></p>
+          <div class="bg-forest-50 border border-forest-200 rounded-xl p-4">
+            <p
+              class="text-xs font-bold text-forest-800 uppercase tracking-wider mb-1"
+            >
+              Apa yang Bisa Dipelajari?
+            </p>
+            <p
+              id="newsModalInsight"
+              class="text-sm text-forest-900 leading-relaxed"
+            ></p>
+          </div>
+        </div>
+        <div
+          class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end"
+        >
+          <button
+            onclick="closeModal('newsModal')"
+            class="px-5 py-2.5 text-sm font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition-colors"
+          >
+            Selesai Membaca
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tooltip Hover Halus -->
+    <div
+      id="chartTooltip"
+      class="hidden fixed z-40 pointer-events-none bg-slate-900/95 text-white rounded-xl px-4 py-3 shadow-xl text-xs max-w-xs border border-slate-700"
+    >
+      <p id="tooltipTitle" class="font-bold text-sm"></p>
+      <p
+        id="tooltipLoss"
+        class="text-emerald-300 font-bold tabular-nums mt-1"
+      ></p>
+      <p id="tooltipClass" class="text-slate-200 mt-0.5"></p>
+      <p id="tooltipDelta" class="text-slate-400 mt-1 tabular-nums"></p>
+      <p
+        class="text-[10px] text-emerald-200/80 mt-1.5 border-t border-slate-700 pt-1"
+      >
+        Klik baris ini untuk melihat rincian penyebab
+      </p>
+    </div>
+
+    <script>
+      // --- Data Provinsi (Top 10 Referensi + 2 Contoh Risiko Rendah) ---
+      let REGIONS_DATA = [
+        // data contoh; akan ditimpa oleh data dari API
+        {
+          id: "riau",
+          province: "Riau",
+          loss: 4398540,
+          predictedClass: "Pertanian Permanen",
+          drivers: { agri: 74, fireLogMine: 18, other: 8 },
+          ruleMatched:
+            "Lebih dari setengah (74%) hutan yang berkurang di Riau disebabkan oleh pembukaan lahan untuk kebun atau pertanian permanen.",
+        },
+        {
+          id: "kalbar",
+          province: "Kalimantan Barat",
+          loss: 4357192,
+          predictedClass: "Pertanian Permanen",
+          drivers: { agri: 68, fireLogMine: 22, other: 10 },
+          ruleMatched:
+            "Sebanyak 68% hutan yang hilang di Kalimantan Barat digunakan untuk pertanian dan perkebunan permanen (syarat minimal 50%).",
+        },
+        {
+          id: "kalteng",
+          province: "Kalimantan Tengah",
+          loss: 3962160,
+          predictedClass: "Kebakaran/Logging/Tambang",
+          drivers: { agri: 39, fireLogMine: 48, other: 13 },
+          ruleMatched:
+            "Gabungan kebakaran hutan, penebangan kayu, dan tambang mencapai 48% — sudah melewati batas minimal 35%.",
+        },
+        {
+          id: "sumsel",
+          province: "Sumatera Selatan",
+          loss: 3405085,
+          predictedClass: "Kebakaran/Logging/Tambang",
+          drivers: { agri: 41, fireLogMine: 46, other: 13 },
+          ruleMatched:
+            "Gabungan kebakaran, penebangan kayu, dan tambang/energi mencapai 46%, lebih dari syarat minimal 35%.",
+        },
+        {
+          id: "kaltim",
+          province: "Kalimantan Timur",
+          loss: 3255754,
+          predictedClass: "Kebakaran/Logging/Tambang",
+          drivers: { agri: 36, fireLogMine: 52, other: 12 },
+          ruleMatched:
+            "Penyebab utama berasal dari gabungan kebakaran, penebangan kayu, dan tambang/energi yang mencapai 52%.",
+        },
+        {
+          id: "jambi",
+          province: "Jambi",
+          loss: 2082197,
+          predictedClass: "Pertanian Permanen",
+          drivers: { agri: 71, fireLogMine: 19, other: 10 },
+          ruleMatched:
+            "Sebanyak 71% pengurangan hutan di Jambi berasal dari pembukaan kebun atau pertanian permanen.",
+        },
+        {
+          id: "sumut",
+          province: "Sumatera Utara",
+          loss: 1694935,
+          predictedClass: "Pertanian Permanen",
+          drivers: { agri: 78, fireLogMine: 12, other: 10 },
+          ruleMatched:
+            "Hampir 8 dari 10 hektare (78%) hutan yang berkurang di Sumatera Utara digunakan untuk pertanian permanen.",
+        },
+        {
+          id: "kalsel",
+          province: "Kalimantan Selatan",
+          loss: 960354,
+          predictedClass: "Campuran/Lainnya",
+          drivers: { agri: 43, fireLogMine: 31, other: 26 },
+          ruleMatched:
+            "Tidak ada satu penyebab yang melewati batas utama (pertanian di bawah 50%, kebakaran/logging/tambang di bawah 35%).",
+        },
+        {
+          id: "aceh",
+          province: "Aceh",
+          loss: 917053,
+          predictedClass: "Campuran/Lainnya",
+          drivers: { agri: 44, fireLogMine: 26, other: 30 },
+          ruleMatched:
+            "Penyebabnya cukup beragam antara pertanian skala kecil, ladang berpindah, dan faktor lain sehingga masuk kelompok Campuran/Lainnya.",
+        },
+        {
+          id: "sulteng",
+          province: "Sulawesi Tengah",
+          loss: 876203,
+          predictedClass: "Campuran/Lainnya",
+          drivers: { agri: 42, fireLogMine: 29, other: 29 },
+          ruleMatched:
+            "Tidak ada satu faktor tunggal yang mendominasi, sehingga dikelompokkan sebagai Campuran/Lainnya.",
+        },
+        {
+          id: "yogyakarta",
+          province: "DI Yogyakarta",
+          loss: 85,
+          predictedClass: "Risiko Rendah",
+          drivers: { agri: 0, fireLogMine: 0, other: 100 },
+          ruleMatched:
+            "Total hutan yang berkurang selama 2001–2025 hanya 85 hektare (kurang dari 100 ha), sehingga tergolong Risiko Rendah.",
+        },
+        {
+          id: "jakarta",
+          province: "DKI Jakarta",
+          loss: 42,
+          predictedClass: "Risiko Rendah",
+          drivers: { agri: 0, fireLogMine: 0, other: 100 },
+          ruleMatched:
+            "Total hutan yang berkurang hanya 42 hektare (di bawah 100 ha), sehingga masuk kelompok Risiko Rendah.",
+        },
+      ];
+
+      // --- Kabar Terbaru Seputar Hutan (4 Artikel Ramah Pemula) ---
+      const NEWS_DATA = [
+        {
+          id: "news-1",
+          classLabel: "Risiko Rendah",
+          date: "18 Des 2026",
+          title: "Belajar dari Daerah yang Pohonnya Hampir Tidak Berkurang",
+          summary:
+            "Contoh wilayah seperti DI Yogyakarta (85 ha) dan DKI Jakarta (42 ha) menunjukkan angka kehilangan pohon di bawah 100 hektare selama 24 tahun terakhir.",
+          insight:
+            "Meskipun luas hutannya tidak besar, menjaga taman kota dan hutan kecil tetap sangat penting agar udara tetap sejuk dan bersih.",
+        },
+        {
+          id: "news-2",
+          classLabel: "Pertanian Permanen",
+          date: "15 Des 2026",
+          title:
+            "Kenapa Kebun & Pertanian Jadi Penyebab Terbesar di Riau dan Kalbar?",
+          summary:
+            "Di provinsi seperti Riau, Kalimantan Barat, Jambi, dan Sumatera Utara, lebih dari setengah hutan yang berkurang berubah menjadi lahan kebun atau pertanian tetap.",
+          insight:
+            "Menanam tanpa membuka hutan baru (pertanian ramah lingkungan) bisa membantu ekonomi warga tetap jalan sekaligus menjaga kelestarian hutan.",
+        },
+        {
+          id: "news-3",
+          classLabel: "Kebakaran/Logging/Tambang",
+          date: "11 Des 2026",
+          title:
+            "Waspada Kebakaran Hutan & Aktivitas Tambang di Kalimantan dan Sumsel",
+          summary:
+            "Di Kalimantan Tengah, Kalimantan Timur, dan Sumatera Selatan, gabungan kebakaran lahan, penebangan kayu, serta tambang menyumbang lebih dari sepertiga kerusakan hutan.",
+          insight:
+            "Pencegahan kebakaran sejak musim kemarau dan pengawasan area tambang menjadi langkah paling ampuh untuk menekan angka kehilangan pohon.",
+        },
+        {
+          id: "news-4",
+          classLabel: "Campuran/Lainnya",
+          date: "06 Des 2026",
+          title:
+            "Mengenal Wilayah dengan Penyebab Beragam seperti Aceh & Sulteng",
+          summary:
+            "Di Aceh, Kalimantan Selatan, dan Sulawesi Tengah, tidak ada satu penyebab yang paling menonjol. Faktornya terbagi antara pertanian kecil, permukiman, hingga cuaca alam.",
+          insight:
+            "Setiap daerah punya cerita berbeda, jadi solusi menjaga hutannya juga perlu disesuaikan dengan kebutuhan masyarakat setempat.",
+        },
+      ];
+
+      const CLASS_STYLES = {
+        "Risiko Rendah": {
+          barStrong: "#059669",
+          barSoft: "#6ee7b7",
+          badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          dot: "bg-emerald-500",
+        },
+        "Pertanian Permanen": {
+          barStrong: "#d97706",
+          barSoft: "#fcd34d",
+          badge: "bg-amber-50 text-amber-800 border-amber-200",
+          dot: "bg-amber-500",
+        },
+        "Kebakaran/Logging/Tambang": {
+          barStrong: "#e11d48",
+          barSoft: "#fda4af",
+          badge: "bg-rose-50 text-rose-700 border-rose-200",
+          dot: "bg-rose-500",
+        },
+        "Campuran/Lainnya": {
+          barStrong: "#4f46e5",
+          barSoft: "#a5b4fc",
+          badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
+          dot: "bg-indigo-500",
+        },
+      };
+
+      // --- State Aplikasi ---
+      let state = {
+        selectedClass: "ALL",
+        searchQuery: "",
+        refValue: 2000000,
+        sortKey: "loss",
+        sortDir: "desc",
+      };
+
+      const MAX_SCALE = 4500000;
+      const formatNum = (n) =>
+        new Intl.NumberFormat("id-ID").format(Math.round(n));
+
+      // --- Filter Data ---
+      function getFilteredRegions() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return REGIONS_DATA.filter((item) => {
+          const matchClass =
+            state.selectedClass === "ALL" ||
+            item.predictedClass === state.selectedClass;
+          const matchSearch =
+            !q ||
+            item.province.toLowerCase().includes(q) ||
+            item.predictedClass.toLowerCase().includes(q);
+          return matchClass && matchSearch;
+        });
+      }
+
+      function getFilteredNews() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return NEWS_DATA.filter((item) => {
+          const matchClass =
+            state.selectedClass === "ALL" ||
+            item.classLabel === state.selectedClass;
+          const matchSearch =
+            !q ||
+            item.title.toLowerCase().includes(q) ||
+            item.summary.toLowerCase().includes(q) ||
+            item.classLabel.toLowerCase().includes(q);
+          return matchClass && matchSearch;
+        });
+      }
+
+      // --- Render KPI Cards ---
+      function renderKPIs(filtered) {
+        const totalLoss = filtered.reduce((acc, r) => acc + r.loss, 0);
+        document.getElementById("kpiTotalLoss").textContent =
+          formatNum(totalLoss);
+
+        // Wilayah paling banyak berkurang
+        if (filtered.length > 0) {
+          const top = [...filtered].sort((a, b) => b.loss - a.loss)[0];
+          document.getElementById("kpiTopProvince").textContent = top.province;
+          document.getElementById("kpiTopProvinceSub").textContent =
+            `${formatNum(top.loss)} hektare`;
+        } else {
+          document.getElementById("kpiTopProvince").textContent = "-";
+          document.getElementById("kpiTopProvinceSub").textContent =
+            "Tidak ada data";
+        }
+
+        // Rata-rata
+        const avg = filtered.length ? totalLoss / filtered.length : 0;
+        document.getElementById("kpiAverage").textContent = formatNum(avg);
+        document.getElementById("kpiAverageSub").textContent =
+          `Dari ${filtered.length} wilayah yang tampil`;
+
+        // Melebihi Batas Uji
+        const aboveCount = filtered.filter(
+          (r) => r.loss > state.refValue,
+        ).length;
+        document.getElementById("kpiAboveRef").textContent = aboveCount;
+        document.getElementById("kpiAboveRefTotal").textContent =
+          `dari ${filtered.length}`;
+        document.getElementById("kpiRefSub").textContent =
+          `Batas uji saat ini: ${formatNum(state.refValue)} ha`;
+      }
+
+      // --- Render Grafik Batang Horizontal yang Rapi ---
+      function renderChart(filtered) {
+        const container = document.getElementById("chartBars");
+        const emptyState = document.getElementById("chartEmpty");
+        const headerRow = document.getElementById("chartHeaderRow");
+        const refTopLabel = document.getElementById("refLineTopLabel");
+
+        if (!filtered.length) {
+          container.innerHTML = "";
+          headerRow.classList.add("hidden");
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        emptyState.classList.add("hidden");
+        headerRow.classList.remove("hidden");
+
+        const sorted = [...filtered].sort((a, b) => b.loss - a.loss);
+        const refPercent = Math.min(
+          100,
+          Math.max(0, (state.refValue / MAX_SCALE) * 100),
+        );
+
+        // Posisi label atas garis acuan agar tidak terpotong di kiri/kanan
+        const safeLabelLeft = Math.min(86, Math.max(14, refPercent));
+        refTopLabel.style.left = `${safeLabelLeft}%`;
+        refTopLabel.textContent = `Batas Acuan: ${formatNum(state.refValue)} ha`;
+
+        container.innerHTML = sorted
+          .map((r, index) => {
+            const style = CLASS_STYLES[r.predictedClass];
+            const barWidth = Math.max(
+              r.loss > 0 ? 1.2 : 0,
+              (r.loss / MAX_SCALE) * 100,
+            );
+            const isAbove = r.loss > state.refValue;
+            const barColor = isAbove ? style.barStrong : style.barSoft;
+
+            return `
+                    <div
+                        class="group flex flex-col md:flex-row md:items-center gap-2 md:gap-4 p-3 rounded-2xl border border-transparent hover:border-slate-200 hover:bg-slate-50/90 cursor-pointer transition-all"
+                        onclick="openRegionModal('${r.id}')"
+                        onmousemove="showTooltip(event, '${r.id}')"
+                        onmouseleave="hideTooltip()"
+                    >
+                        <!-- Kolom Kiri: Peringkat + Nama Provinsi + Badge Kategori -->
+                        <div class="md:w-60 shrink-0 flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0 tabular-nums group-hover:bg-forest-100 group-hover:text-forest-800 transition-colors">
+                                ${index + 1}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-900 group-hover:text-forest-800 truncate leading-tight">
+                                    ${r.province}
+                                </p>
+                                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${style.badge}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span>
+                                    ${r.predictedClass}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Tengah: Track Batang + Garis Acuan Vertikal -->
+                        <div class="flex-1 relative h-7 bg-slate-100 rounded-full overflow-visible flex items-center">
+                            <!-- Garis Batas Acuan Vertikal -->
+                            <div
+                                class="absolute -top-2 -bottom-2 w-0 border-l-2 border-dashed border-rose-500/80 z-10 pointer-events-none"
+                                style="left: ${refPercent}%;"
+                            ></div>
+
+                            <!-- Batang Data -->
+                            <div
+                                class="h-full rounded-full bar-transition shadow-sm"
+                                style="width: ${barWidth}%; background-color: ${barColor};"
+                            ></div>
+                        </div>
+
+                        <!-- Kolom Kanan: Angka Luas + Badge Status Batas -->
+                        <div class="md:w-40 shrink-0 flex md:flex-col items-center md:items-end justify-between gap-1">
+                            <span class="text-sm font-extrabold text-slate-900 tabular-nums whitespace-nowrap">
+                                ${formatNum(r.loss)} ha
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${
+                              isAbove
+                                ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            }">
+                                ${isAbove ? "Di Atas Batas" : "Di Bawah Batas"}
+                            </span>
+                        </div>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // --- Render Tabel Data ---
+      function renderTable(filtered) {
+        const tbody = document.getElementById("dataTableBody");
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-sm text-slate-500">Tidak ada data provinsi yang sesuai dengan pencarian.</td></tr>`;
+          return;
+        }
+
+        const sorted = [...filtered].sort((a, b) => {
+          if (state.sortKey === "province") {
+            return state.sortDir === "asc"
+              ? a.province.localeCompare(b.province)
+              : b.province.localeCompare(a.province);
+          }
+          const valA =
+            state.sortKey === "delta" ? a.loss - state.refValue : a.loss;
+          const valB =
+            state.sortKey === "delta" ? b.loss - state.refValue : b.loss;
+          return state.sortDir === "asc" ? valA - valB : valB - valA;
+        });
+
+        tbody.innerHTML = sorted
+          .map((r) => {
+            const style = CLASS_STYLES[r.predictedClass];
+            const isAbove = r.loss > state.refValue;
+            return `
+                    <tr class="hover:bg-slate-50/90 transition-colors cursor-pointer" onclick="openRegionModal('${r.id}')">
+                        <td class="py-4 px-6 font-bold text-slate-900">${r.province}</td>
+                        <td class="py-4 px-6 text-right font-extrabold tabular-nums text-slate-800">${formatNum(r.loss)}</td>
+                        <td class="py-4 px-6">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${style.badge}">
+                                <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                                ${r.predictedClass}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+                              isAbove
+                                ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                            }">
+                                ${isAbove ? "Di Atas Batas" : "Di Bawah Batas"}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-forest-700 hover:text-white transition-colors">
+                                Lihat
+                            </button>
+                        </td>
+                    </tr>
+                `;
+          })
+          .join("");
+      }
+
+      // --- Render Berita ---
+      function renderNews(newsList) {
+        const grid = document.getElementById("newsGrid");
+        const empty = document.getElementById("newsEmpty");
+        document.getElementById("newsCountLabel").textContent =
+          `Menampilkan ${newsList.length} kabar`;
+
+        if (!newsList.length) {
+          grid.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        grid.innerHTML = newsList
+          .map((n) => {
+            const style = CLASS_STYLES[n.classLabel];
+            return `
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between p-5">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span>
+                                    ${n.classLabel}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mb-1.5">${n.date}</p>
+                            <h3 class="text-sm font-bold text-slate-900 leading-snug">${n.title}</h3>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-3">${n.summary}</p>
+                        </div>
+                        <button
+                            onclick="openNewsModal('${n.id}')"
+                            class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-forest-700 hover:text-forest-900 inline-flex items-center gap-1 transition-colors"
+                        >
+                            Baca Lengkap <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </article>
+                `;
+          })
+          .join("");
+        lucide.createIcons();
+      }
+
+      function updateAll() {
+        const filteredRegions = getFilteredRegions();
+        const filteredNews = getFilteredNews();
+        renderKPIs(filteredRegions);
+        renderChart(filteredRegions);
+        renderTable(filteredRegions);
+        renderNews(filteredNews);
+      }
+
+      // --- Tooltip ---
+      function showTooltip(e, id) {
+        const r = REGIONS_DATA.find((item) => item.id === id);
+        if (!r) return;
+        const tt = document.getElementById("chartTooltip");
+        const isAbove = r.loss > state.refValue;
+        document.getElementById("tooltipTitle").textContent = r.province;
+        document.getElementById("tooltipLoss").textContent =
+          `${formatNum(r.loss)} ha berkurang (2001–2025)`;
+        document.getElementById("tooltipClass").textContent =
+          `Kelompok: ${r.predictedClass}`;
+        document.getElementById("tooltipDelta").textContent = isAbove
+          ? `Status: Di atas batas uji (+${formatNum(r.loss - state.refValue)} ha)`
+          : `Status: Di bawah batas uji (${formatNum(r.loss - state.refValue)} ha)`;
+        tt.style.left = `${Math.min(window.innerWidth - 260, e.clientX + 16)}px`;
+        tt.style.top = `${Math.max(12, e.clientY - 12)}px`;
+        tt.classList.remove("hidden");
+      }
+
+      function hideTooltip() {
+        document.getElementById("chartTooltip").classList.add("hidden");
+      }
+
+      // --- Modal Detail Provinsi ---
+      function openRegionModal(id) {
+        const r = REGIONS_DATA.find((item) => item.id === id);
+        if (!r) return;
+        const style = CLASS_STYLES[r.predictedClass];
+        document.getElementById("modalRegionName").textContent = r.province;
+        document.getElementById("modalRegionLoss").textContent =
+          `${formatNum(r.loss)} ha`;
+        document.getElementById("modalRegionBadge").innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${style.badge}">
+                    <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+                    ${r.predictedClass}
+                </span>
+            `;
+        document.getElementById("modalDriverBars").innerHTML = `
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="font-semibold text-slate-700">Pertanian / Kebun Permanen</span>
+                        <span class="font-bold tabular-nums text-amber-700">${r.drivers.agri}%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-500 rounded-full" style="width: ${r.drivers.agri}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="font-semibold text-slate-700">Kebakaran / Penebangan / Tambang</span>
+                        <span class="font-bold tabular-nums text-rose-700">${r.drivers.fireLogMine}%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-rose-500 rounded-full" style="width: ${r.drivers.fireLogMine}%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="font-semibold text-slate-700">Ladang Berpindah / Rumah / Lainnya</span>
+                        <span class="font-bold tabular-nums text-indigo-700">${r.drivers.other}%</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-indigo-500 rounded-full" style="width: ${r.drivers.other}%"></div>
+                    </div>
+                </div>
+            `;
+        document.getElementById("modalRuleText").textContent = r.ruleMatched;
+        document.getElementById("regionModal").classList.remove("hidden");
+        muatKabupaten(id);
+      }
+
+      // --- Panggil API: daftar kabupaten/kota + prediksi model ---
+      async function muatKabupaten(id) {
+        const box = document.getElementById("modalKabList");
+        box.innerHTML = '<p class="py-2 text-slate-400">Memuat…</p>';
+        try {
+          const res = await fetch(`/api/provinsi/${id}/kabupaten`);
+          if (!res.ok) throw new Error(res.status);
+          const list = await res.json();
+          box.innerHTML = list
+            .map((k) => {
+              const st = CLASS_STYLES[k.profil];
+              return `<div class="flex items-center justify-between gap-3 py-2">
+        <div class="min-w-0">
+            <div class="font-medium text-slate-700 truncate">${k.nama}</div>
+            <div class="text-[11px] text-slate-400 tabular-nums">${formatNum(k.loss)} ha berkurang</div>
+        </div>
+        <div class="shrink-0 text-right">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${st.badge}">${k.profil}</span>
+            <div class="text-[11px] text-slate-400 mt-0.5">yakin ${Math.round(k.keyakinan * 100)}%</div>
+        </div>
+    </div>`;
+            })
+            .join("");
+        } catch (e) {
+          box.innerHTML =
+            '<p class="py-2 text-rose-600">Data kabupaten/kota tidak dapat dimuat.</p>';
+        }
+      }
+
+      function openNewsModal(id) {
+        const n = NEWS_DATA.find((item) => item.id === id);
+        if (!n) return;
+        const style = CLASS_STYLES[n.classLabel];
+        document.getElementById("newsModalBadge").innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${style.badge}">
+                    <span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span>
+                    ${n.classLabel}
+                </span>
+            `;
+        document.getElementById("newsModalTitle").textContent = n.title;
+        document.getElementById("newsModalDate").textContent =
+          `Diterbitkan: ${n.date} • Tim Inforest`;
+        document.getElementById("newsModalSummary").textContent = n.summary;
+        document.getElementById("newsModalInsight").textContent = n.insight;
+        document.getElementById("newsModal").classList.remove("hidden");
+      }
+
+      function closeModal(modalId) {
+        document.getElementById(modalId).classList.add("hidden");
+      }
+
+      // --- Event Listeners ---
+      document.addEventListener("DOMContentLoaded", () => {
+        lucide.createIcons();
+
+        // Tombol Filter Pil
+        document.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedClass = btn.dataset.class;
+            document.querySelectorAll(".filter-pill").forEach((b) => {
+              b.className =
+                "filter-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all bg-white/10 text-white hover:bg-white/20 border border-white/15 flex items-center gap-2";
+            });
+            btn.className =
+              "filter-pill shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all bg-white text-forest-900 shadow-sm flex items-center gap-2";
+            updateAll();
+          });
+        });
+
+        // Pencarian
+        const searchInput = document.getElementById("searchInput");
+        const clearBtn = document.getElementById("clearSearchBtn");
+        searchInput.addEventListener("input", (e) => {
+          state.searchQuery = e.target.value;
+          clearBtn.classList.toggle("hidden", !state.searchQuery);
+          updateAll();
+        });
+        clearBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          state.searchQuery = "";
+          clearBtn.classList.add("hidden");
+          updateAll();
+        });
+
+        // Slider Batas Aman
+        const slider = document.getElementById("refSlider");
+        const badge = document.getElementById("refValueBadge");
+        slider.addEventListener("input", (e) => {
+          state.refValue = Number(e.target.value);
+          badge.textContent = `${formatNum(state.refValue)} ha`;
+          updateAll();
+        });
+        document
+          .getElementById("resetSliderBtn")
+          .addEventListener("click", () => {
+            state.refValue = 2000000;
+            slider.value = 2000000;
+            badge.textContent = `${formatNum(state.refValue)} ha`;
+            updateAll();
+          });
+
+        // Urutkan Tabel
+        document.querySelectorAll("th[data-sort]").forEach((th) => {
+          th.addEventListener("click", () => {
+            const key = th.dataset.sort;
+            if (state.sortKey === key) {
+              state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+            } else {
+              state.sortKey = key;
+              state.sortDir = key === "province" ? "asc" : "desc";
+            }
+            renderTable(getFilteredRegions());
+          });
+        });
+
+        // Tutup modal saat klik area luar
+        ["regionModal", "newsModal"].forEach((id) => {
+          document.getElementById(id).addEventListener("click", (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        // Render pertama: data provinsi dari API
+        fetch("/api/provinsi")
+          .then((r) => {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+          })
+          .then((data) => {
+            REGIONS_DATA = data;
+          })
+          .catch((err) =>
+            console.warn("API tidak tersedia, memakai data contoh:", err),
+          )
+          .finally(updateAll);
+      });
+    </script>
+  </body>
+</html>
